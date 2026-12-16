@@ -119,6 +119,54 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.palo_alto_next_generation_firewall_virtual_network_local_rulestacks : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.rulestack_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_local_rulestacks : (
+        alltrue([for x in v.network_profile.public_ip_address_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_local_rulestacks : (
+        v.network_profile.egress_nat_ip_address_ids == null || (alltrue([for x in v.network_profile.egress_nat_ip_address_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_local_rulestacks : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.network_profile.vnet_configuration.virtual_network_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_local_rulestacks : (
+        v.network_profile.vnet_configuration.trusted_subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.network_profile.vnet_configuration.trusted_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_local_rulestacks : (
+        v.network_profile.vnet_configuration.untrusted_subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.network_profile.vnet_configuration.untrusted_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_local_rulestacks : (
         v.destination_nat == null || alltrue([for item in v.destination_nat : (can(regex("^[a-zA-Z0-9-]{1,128}$", item.name)))])
       )
     ])
@@ -130,7 +178,7 @@ EOT
         v.destination_nat == null || alltrue([for item in v.destination_nat : (contains(["TCP", "UDP"], item.protocol))])
       )
     ])
-    error_message = "must be one of: TCP, UDP"
+    error_message = "must be one of: \"TCP\", \"UDP\""
   }
   validation {
     condition = alltrue([
@@ -139,6 +187,14 @@ EOT
       )
     ])
     error_message = "must be between 1 and 65535"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_network_local_rulestacks : (
+        v.destination_nat == null || alltrue([for item in v.destination_nat : (item.frontend_config == null || (can(regex("^(/[^/]+/[^/]+)+$", item.frontend_config.public_ip_address_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -172,6 +228,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 26 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
